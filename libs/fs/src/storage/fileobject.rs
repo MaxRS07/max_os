@@ -52,17 +52,6 @@ impl From<u8> for OpenMode {
     }
 }
 
-#[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum SeekMode {
-    /// Sets the cursor position to `offset`
-    Set = 0,
-    /// Shifts the cursor position by `offset`
-    Current = 1,
-    /// Sets the cursor position to file size + `offset`
-    End = 2,
-}
-
 #[derive(Clone, Debug)]
 /// Open file object in RAM
 pub struct FileObject {

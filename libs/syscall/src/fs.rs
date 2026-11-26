@@ -1,4 +1,4 @@
-use abi::error::Errno;
+use abi::{error::Errno, types::fs::SeekMode};
 
 use crate::syscall;
 
@@ -10,8 +10,8 @@ pub const CLOSE_OP: usize = 3;
 pub const SEEK_OP: usize = 4;
 
 /// Opens a file on this process for access under `mode`. Returns a file handle id.
-pub fn fsopen(path: &str, mode: usize) -> Result<usize, Errno> {
-    unsafe { syscall!(FS_CALL_ID, OPEN_OP, mode) }
+pub fn fsopen(path: &str, mode: SeekMode) -> Result<usize, Errno> {
+    unsafe { syscall!(FS_CALL_ID, OPEN_OP, mode.to_raw()) }
 }
 /// Reads contents of file with descriptor `id` into `buffer` as bytes. Reads from cursor postion with buffer length.
 pub fn fsread(fd: usize, buffer: &mut [u8]) -> Result<usize, Errno> {
