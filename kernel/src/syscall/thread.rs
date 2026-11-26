@@ -37,7 +37,8 @@ impl SysOp for ThreadOp {
             }
             Self::Exit => sched::exit_current_thread(),
             Self::Cancel => {
-                let (pid, tid, ..) = args;
+                let (tid, ..) = args;
+                let pid = ktx.process()?.pid();
                 let thread_id = ThreadId::new(pid as u32, tid as u32);
                 SCHEDULER
                     .wait()

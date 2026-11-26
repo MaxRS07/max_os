@@ -10,6 +10,7 @@ pub enum Errno {
     InvalidArg = -3,
     Busy = -4,
     Failed = -5,
+    PermissionDenied = -6,
 }
 
 impl Errno {

@@ -6,7 +6,7 @@ const SYSCALL_MASK: usize = 0xFF << (usize::BITS - 8);
 const FN_MASK: usize = !SYSCALL_MASK;
 
 /// Kernel operations that can be called with userspace interrupts.
-///
+/// TODO: FINISH TS DOCS
 /// # Types
 /// ## 0 - Device
 /// 0. Poweroff: Saves registers and performs poweroff sequence

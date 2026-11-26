@@ -9,6 +9,7 @@ pub const YIELD_OP: usize = 1;
 pub const CANCEL_OP: usize = 2;
 pub const EXIT_OP: usize = 3;
 
+/// Spawns a thread on the calling process named `name` with entry `f`
 pub fn tspawn<E: FnOnce() + Send + 'static>(name: &str, f: E) -> Result<usize, Errno> {
     let name_ptr = name.as_ptr() as usize;
     let name_len = name.len();
@@ -17,11 +18,24 @@ pub fn tspawn<E: FnOnce() + Send + 'static>(name: &str, f: E) -> Result<usize, E
 
     unsafe { syscall!(THREAD_ID, SPAWN_OP, name_ptr, name_len, entry) }
 }
-
-pub fn exit(code: usize) -> ! {
+/// Exits the calling thread with code: `code`
+pub fn texit(code: usize) -> ! {
     unsafe {
         syscall!(THREAD_ID, EXIT_OP, code);
     }
+    loop {}
+}
+
+/// cancels the thread with id: `thread_id` on the calling process. Use exit to cancel the calling thread.
+pub fn tcancel(thread_id: usize) -> Result<(), Errno> {
+    unsafe {
+        syscall!(THREAD_ID, CANCEL_OP, thread_id)?;
+    }
+    Ok(())
+}
+/// forces the calling thread to yield
+pub fn tyield() -> ! {
+    unsafe { syscall!(THREAD_ID, YIELD_OP) };
     loop {}
 }
 
