@@ -5,6 +5,7 @@ use core::{
     sync::atomic::{AtomicU8, AtomicU32, Ordering},
 };
 
+use abi::fs::SeekMode;
 use alloc::{borrow::ToOwned, format, string::ToString, sync::Arc, vec::Vec};
 
 use crate::{

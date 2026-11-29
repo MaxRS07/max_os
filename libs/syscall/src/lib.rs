@@ -9,10 +9,6 @@ pub mod thread;
 
 pub use abi::error::Errno;
 
-pub const CALL_SHIFT: usize = 56;
-pub const CALL_MASK: usize = 0xFF << CALL_SHIFT;
-pub const OP_MASK: usize = !CALL_MASK;
-
 #[macro_export]
 macro_rules! syscall {
     ($id:expr, $op:expr $(,)?) => {

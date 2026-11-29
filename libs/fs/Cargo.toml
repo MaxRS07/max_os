@@ -6,3 +6,4 @@ edition = "2024"
 [dependencies]
 block = { path = "../block" }
 collections = { path = "../collections" }
+abi = { path = "../abi" }

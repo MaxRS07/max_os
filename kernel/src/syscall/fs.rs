@@ -1,6 +1,6 @@
 use core::str::{self, FromStr};
 
-use abi::op::FsOp;
+use abi::{fs::SeekMode, op::FsOp};
 use alloc::{
     borrow::ToOwned,
     fmt::format,
@@ -11,7 +11,7 @@ use alloc::{
 use fs::{
     collections::error::FSError,
     core::path::FSPath,
-    storage::fileobject::{FileObject, OpenMode, SeekMode},
+    storage::fileobject::{FileObject, OpenMode},
 };
 use log::{error, warn};
 

@@ -1,4 +1,7 @@
-use abi::error::Errno;
+use abi::{
+    error::Errno,
+    syscall::{DEVICE_CALL_ID, POWEROFF_OP, TEST_OP},
+};
 
 use crate::syscall;
 

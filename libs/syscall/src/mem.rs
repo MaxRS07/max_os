@@ -1,10 +1,15 @@
-use abi::{call::Syscall, error::Errno, types::mem::MapProt};
+use abi::{
+    call::Syscall,
+    error::Errno,
+    mem::MapProt,
+    syscall::{MAP_OP, MEM_CALL_ID},
+};
 
 use crate::syscall;
 
 /// Maps `size` bytes in RAM to the calling process. Retuns [`Ok`] containing the virtual address of the start of the mapped block.
 pub fn malloc(size: usize) -> Result<usize, Errno> {
-    let perms = abi::types::mem::MapProt::RW;
+    let perms = MapProt::RW;
     mmap_raw(0, size, perms.to_raw())
 }
 /// Maps `size` bytes in RAM to the calling process at the virtual address `virt_addr`.

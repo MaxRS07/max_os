@@ -1,6 +1,4 @@
-use abi::error::Errno;
-
-use crate::{CALL_MASK, CALL_SHIFT, OP_MASK};
+use abi::{CALL_MASK, CALL_SHIFT, OP_MASK, error::Errno};
 
 pub const fn syscall_id(id: usize, op: usize) -> usize {
     ((id << CALL_SHIFT) & CALL_MASK) | (op & OP_MASK)

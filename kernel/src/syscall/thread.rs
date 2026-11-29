@@ -10,7 +10,7 @@ use crate::{
         error::SyscallError,
         op::{SysOp, str_from_args},
     },
-    yield_thread,
+    write_return, yield_thread,
 };
 
 impl SysOp for ThreadOp {

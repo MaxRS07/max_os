@@ -21,6 +21,7 @@ dependencies = [
 name = "fs"
 version = "0.1.0"
 dependencies = [
+ "abi",
  "block",
  "collections",
 ]

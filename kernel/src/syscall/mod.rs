@@ -9,9 +9,10 @@ use alloc::string::ToString;
 use log::{debug, error, warn};
 
 use crate::{
-    drivers::time::GLOBAL_TIME, fs::{GLOBAL_FS, call}, syscall::{
-        context::{KernelContext, TrapFrame}, error::SyscallError, op::SysOp, trap_frame::TrapFrame,
-    }, write_return,
+    drivers::time::GLOBAL_TIME,
+    fs::{GLOBAL_FS, call},
+    syscall::{context::KernelContext, error::SyscallError, op::SysOp, trap_frame::TrapFrame},
+    write_return,
 };
 
 mod com;
@@ -63,11 +64,10 @@ pub fn handle_ecall(frame: *mut usize) {
     reg.s[11] += 4;
 
     match Syscall::try_from(id) {
-        Ok(op) => {
-            match op.call(ktx, args) {
-                Ok() => 
-            }
-        }
+        Ok(op) => match op.call(ktx, args) {
+            Ok(_) => {}
+            Err(thin) => {}
+        },
         Err(no) => {
             let code = no as isize;
             warn!("Call on {id} exited with code: {code}");
@@ -77,7 +77,7 @@ pub fn handle_ecall(frame: *mut usize) {
 /// Loads the syscall registers from frame and returns them
 pub fn load_args(id: &mut usize, ktx: &mut KernelContext) -> Result<SyscallArgs, SyscallError> {
     let frame = ktx.trap_frame();
-    let [a0, a1, a2, a3, a4, a5, a6, a7, ..] = frame[5..13] else {
+    let [a0, a1, a2, a3, a4, a5, _ /* a6 not used */, a7, ..] = frame.a[0..7] else {
         return Err(SyscallError::InvalidArg(
             "Failed to load syscall arguments".to_string(),
         ));
