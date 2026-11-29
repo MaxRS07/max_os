@@ -2,13 +2,6 @@ use abi::{call::Syscall, error::Errno, types::mem::MapProt};
 
 use crate::syscall;
 
-pub const MEM_CALL_ID: usize = 0;
-
-pub const MAP_OP: usize = 0;
-pub const UNMAP_OP: usize = 1;
-pub const LOCK_OP: usize = 2;
-pub const UNLOCK_OP: usize = 3;
-
 /// Maps `size` bytes in RAM to the calling process. Retuns [`Ok`] containing the virtual address of the start of the mapped block.
 pub fn malloc(size: usize) -> Result<usize, Errno> {
     let perms = abi::types::mem::MapProt::RW;

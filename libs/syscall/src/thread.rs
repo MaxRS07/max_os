@@ -2,13 +2,6 @@ use abi::{alloc::boxed::Box, error::Errno};
 
 use crate::syscall;
 
-pub const THREAD_ID: usize = 0;
-
-pub const SPAWN_OP: usize = 0;
-pub const YIELD_OP: usize = 1;
-pub const CANCEL_OP: usize = 2;
-pub const EXIT_OP: usize = 3;
-
 /// Spawns a thread on the calling process named `name` with entry `f`
 pub fn tspawn<E: FnOnce() + Send + 'static>(name: &str, f: E) -> Result<usize, Errno> {
     let name_ptr = name.as_ptr() as usize;

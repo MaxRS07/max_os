@@ -2,14 +2,6 @@ use abi::error::Errno;
 
 use crate::syscall;
 
-pub const PROCESS_ID: usize = 4;
-
-pub const CURRENT_PID_OP: usize = 0;
-pub const SPAWN_OP: usize = 1;
-pub const FORK_OP: usize = 2;
-pub const WAIT_OP: usize = 3;
-pub const KILL_OP: usize = 4;
-
 /// returns the PID of the current running process
 pub fn ppid() -> Result<usize, Errno> {
     unsafe { syscall!(PROCESS_ID, CURRENT_PID_OP) }

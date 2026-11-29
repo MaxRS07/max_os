@@ -2,13 +2,6 @@ use abi::{error::Errno, types::fs::SeekMode};
 
 use crate::syscall;
 
-pub const FS_CALL_ID: usize = 2;
-pub const OPEN_OP: usize = 0;
-pub const READ_OP: usize = 1;
-pub const WRITE_OP: usize = 2;
-pub const CLOSE_OP: usize = 3;
-pub const SEEK_OP: usize = 4;
-
 /// Opens a file on this process for access under `mode`. Returns a file handle id.
 pub fn fsopen(path: &str, mode: SeekMode) -> Result<usize, Errno> {
     unsafe { syscall!(FS_CALL_ID, OPEN_OP, mode.to_raw()) }
