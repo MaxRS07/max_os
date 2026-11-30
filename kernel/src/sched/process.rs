@@ -180,7 +180,7 @@ impl Process {
         }
 
         // spawn_thread also schedules the thread
-        spawn_thread(pid, name, USER_VA_START)?;
+        spawn_thread(pid, name, USER_VA_START, 0)?;
         Ok(pid)
     }
     pub fn pid(&self) -> u32 {
@@ -199,7 +199,12 @@ impl Process {
         })
     }
     /// adds a new thread id to this thread's owned TIDs. If the thread ID is already present, returns [`Some`], returns [`None`] if the assignment was successful
-    pub fn spawn_thread(&mut self, name: &str, entry: usize) -> Result<ThreadId, SchedError> {
+    pub fn spawn_thread(
+        &mut self,
+        name: &str,
+        entry: usize,
+        arg: usize,
+    ) -> Result<ThreadId, SchedError> {
         let tid = match self.next_tid() {
             Some(id) => id,
             None => {
@@ -222,6 +227,7 @@ impl Process {
             Priority::Normal,
             user_stack,
             entry,
+            arg,
         )?;
         let id: ThreadId = thread.id;
         self.threads[tid] = Some(thread);

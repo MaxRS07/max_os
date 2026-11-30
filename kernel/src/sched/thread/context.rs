@@ -9,8 +9,14 @@ use log::error;
 use crate::sched::{SCHEDULER, swap::switch_to};
 
 pub enum Entry {
-    Kernel { entry: usize },
-    User { entry: usize, user_sp: usize },
+    Kernel {
+        entry: usize,
+    },
+    User {
+        entry: usize,
+        user_sp: usize,
+        arg: usize,
+    },
 }
 
 #[repr(C)]
@@ -38,10 +44,15 @@ impl Context {
                     frame[13] = kernel_thread_prologue as *const fn() as usize;
                     frame[0] = entry
                 }
-                Entry::User { entry, user_sp } => {
+                Entry::User {
+                    entry,
+                    user_sp,
+                    arg,
+                } => {
                     frame[0] = entry;
                     frame[1] = user_sp;
                     frame[2] = kstaktop;
+                    frame[3] = arg;
                     frame[13] = user_thread_prologue as *const () as usize;
                 }
             }
@@ -120,7 +131,7 @@ extern "C" fn user_thread_prologue() {
         // zero frame to prevent kernel registers leaking
         "mv ra, x0",
         "mv gp, x0",
-        "mv a0, x0",
+        "mv a0, s3",
         "mv a1, x0",
         "mv a2, x0",
         "mv a3, x0",

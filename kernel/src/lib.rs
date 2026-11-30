@@ -71,8 +71,8 @@ pub extern "C" fn kernel_main(hart_id: usize, fdt_ptr: *const u8) -> ! {
         Ok(pid) => info!("Spawned user process with pid: {pid}"),
         Err(err) => error!("Failed to spawn user process: {err}"),
     }
-    let _ = spawn_thread(0, "thread_a", thread_a_entry as *const fn() as usize);
-    let _ = spawn_thread(0, "thread_b", thread_b_entry as *const fn() as usize);
+    let _ = spawn_thread(0, "thread_a", thread_a_entry as *const fn() as usize, 0);
+    let _ = spawn_thread(0, "thread_b", thread_b_entry as *const fn() as usize, 0);
     loop {
         unsafe {
             ZOMBIE_PROCESSES.lock().clear();

@@ -149,6 +149,7 @@ impl Thread {
         priority: Priority,
         user_stack: Option<UserStack>,
         entry: usize,
+        arg: usize,
     ) -> Result<Self, SchedError> {
         let id = ThreadId { pid, tid };
         let name = Self::name_from_str(name);
@@ -159,6 +160,7 @@ impl Thread {
             Some(stack) => Entry::User {
                 entry,
                 user_sp: stack.top,
+                arg,
             },
             None => Entry::Kernel { entry },
         };
@@ -208,7 +210,7 @@ impl Thread {
         let pid = CURRENT_PROCESS.load(Ordering::Acquire);
         let mut process_table = PROCESS_TABLE.wait().lock();
         let pmut = process_table.process_mut(pid)?;
-        pmut.spawn_thread(name, entry)
+        pmut.spawn_thread(name, entry, 0)
     }
     fn name_from_str(chars: &str) -> [u8; 16] {
         let mut name = [32u8; 16]; // Fill with white space

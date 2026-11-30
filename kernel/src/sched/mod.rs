@@ -78,12 +78,17 @@ pub fn init_scheduler(stack_top: *const u8, stack_bottom: *const u8) -> Result<(
     Ok(())
 }
 
-pub fn spawn_thread(pid: u32, name: &str, entry: usize) -> Result<ThreadId, SchedError> {
+pub fn spawn_thread(
+    pid: u32,
+    name: &str,
+    entry: usize,
+    arg: usize,
+) -> Result<ThreadId, SchedError> {
     let id = PROCESS_TABLE
         .wait()
         .lock()
         .process_mut(pid)?
-        .spawn_thread(name, entry)?;
+        .spawn_thread(name, entry, arg)?;
     let scheduled = SCHEDULER.wait().lock().schedule(id);
     if let Err(err) = scheduled {
         // cleanup on fail

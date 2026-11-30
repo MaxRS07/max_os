@@ -11,14 +11,29 @@ pub fn tspawn<E: FnOnce() + Send + 'static>(name: &str, f: E) -> Result<usize, E
     let name_ptr = name.as_ptr() as usize;
     let name_len = name.len();
     let arg = Box::into_raw(Box::new(f)) as usize;
-    let entry = trampoline::<E> as usize;
+    let entry = trampoline::<E> as *const () as usize;
 
-    unsafe { syscall!(THREAD_CALL_ID, THREAD_SPAWN_OP, name_ptr, name_len, entry) }
+    match unsafe {
+        syscall!(
+            THREAD_CALL_ID,
+            THREAD_SPAWN_OP,
+            name_ptr,
+            name_len,
+            entry,
+            arg
+        )
+    } {
+        Ok(tid) => Ok(tid),
+        Err(e) => {
+            drop(unsafe { Box::from_raw(arg as *mut usize) });
+            Err(e)
+        }
+    }
 }
 /// Exits the calling thread with code: `code`
 pub fn texit(code: usize) -> ! {
     unsafe {
-        syscall!(THREAD_CALL_ID, THREAD_EXIT_OP, code);
+        let _ = syscall!(THREAD_CALL_ID, THREAD_EXIT_OP, code);
     }
     loop {}
 }
@@ -31,9 +46,9 @@ pub fn tcancel(thread_id: usize) -> Result<(), Errno> {
     Ok(())
 }
 /// forces the calling thread to yield
-pub fn tyield() -> ! {
-    unsafe { syscall!(THREAD_CALL_ID, THREAD_YIELD_OP) };
-    loop {}
+pub fn tyield() -> Result<(), Errno> {
+    unsafe { syscall!(THREAD_CALL_ID, THREAD_YIELD_OP)? };
+    Ok(())
 }
 
 extern "C" fn trampoline<F: FnOnce()>(arg: usize) -> ! {

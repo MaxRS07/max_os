@@ -1,4 +1,4 @@
-.section .text.user_test, "ax"
+.section .text, "ax"
 .align 2
 .global s_trap_entry
 s_trap_entry:
