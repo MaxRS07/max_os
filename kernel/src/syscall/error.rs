@@ -1,6 +1,9 @@
 use core::fmt::Display;
 
+use abi::error::Errno;
 use alloc::string::String;
+
+use crate::syscall::Syscall;
 
 pub enum SyscallError {
     InvalidCall(usize),
@@ -8,6 +11,18 @@ pub enum SyscallError {
     Busy(String),
     InvalidArg(String),
     Failed(String),
+}
+
+impl SyscallError {
+    pub fn errno(&self) -> Errno {
+        match self {
+            Self::InvalidCall(_) => Errno::InvalidCall,
+            Self::InvalidOperation(..) => Errno::InvalidOp,
+            Self::Busy(_) => Errno::Busy,
+            Self::InvalidArg(_) => Errno::InvalidArg,
+            Self::Failed(_) => Errno::Failed,
+        }
+    }
 }
 
 impl Display for SyscallError {

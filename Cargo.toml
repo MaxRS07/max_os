@@ -1,7 +1,8 @@
 [workspace]
 resolver = "2"
 members = [
-    "kernel",
+    "kernel", 
+    "libs/abi",
     "libs/block",
     "libs/collections", "libs/console",
     "libs/fs",
@@ -12,7 +13,8 @@ members = [
     "libs/mmio",
     "libs/net",
     "libs/sdt",
-    "libs/sync",
+    "libs/sync", "libs/syscall",
     "libs/time",
-    "libs/virtio",
+    "libs/virtio", 
+    "user",
 ]

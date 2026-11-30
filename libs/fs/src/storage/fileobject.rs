@@ -5,6 +5,7 @@ use core::{
     sync::atomic::{AtomicU8, AtomicU32, Ordering},
 };
 
+use abi::fs::SeekMode;
 use alloc::{borrow::ToOwned, format, string::ToString, sync::Arc, vec::Vec};
 
 use crate::{
@@ -50,17 +51,6 @@ impl From<u8> for OpenMode {
             _ => OpenMode::Read,
         }
     }
-}
-
-#[repr(u8)]
-#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub enum SeekMode {
-    /// Sets the cursor position to `offset`
-    Set = 0,
-    /// Shifts the cursor position by `offset`
-    Current = 1,
-    /// Sets the cursor position to file size + `offset`
-    End = 2,
 }
 
 #[derive(Clone, Debug)]

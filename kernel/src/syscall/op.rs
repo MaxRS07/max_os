@@ -1,9 +1,10 @@
+use abi::{error::Errno, helper::as_usize_bytes};
 use alloc::{format, string::String, vec};
 use mem::page_table::table::{USER_VA_END, USER_VA_START};
 
 use crate::syscall::{self, SyscallArgs, context::KernelContext, error::SyscallError};
 
-pub(crate) trait SysOp: Sized + TryFrom<usize, Error = SyscallError> {
+pub(crate) trait SysOp: Sized + TryFrom<usize, Error = Errno> {
     fn call(&self, ktx: &mut KernelContext, args: SyscallArgs) -> Result<(), SyscallError>;
 }
 
@@ -27,30 +28,11 @@ pub unsafe fn str_from_args(address: usize, len: usize) -> Result<String, Syscal
     Ok(String::from(byte_str))
 }
 
-pub fn exit(ktx: &mut KernelContext, code: isize) {
-    let frame = ktx.trap_frame();
-    // write first return to a0
-    // bytewise convert to usize, a0 is always the exit code
-    // and will be interpereted as isize in userspace
-    frame[5] = usize_bytes(code);
-}
-/// performs a bitwise conversion from isize to usize
-fn usize_bytes(value: isize) -> usize {
-    usize::from_ne_bytes(value.to_ne_bytes())
-}
-
 #[macro_export]
 macro_rules! write_return {
-    ( $ktx:expr, $( $val:expr ),+ $(,)? ) => {{
-        let ktx: &$crate::syscall::context::KernelContext = $ktx;
-        let frame = ktx.trap_frame();
-        let mut reg = 6; // a1
-        $(
-            core::debug_assert!(reg <= 12, "write_return! takes at most 7 values (a1-a7)");
-            frame[reg] = ($val) as usize;
-            reg += 1;
-        )+
-    }};
+    ($ktx:expr, $($val:expr),+ $(,)?) => {
+        $ktx.trap_frame().set_returns([$(($val) as usize),+])
+    };
 }
 
 fn check_user_range(src: usize, len: usize) -> Result<(), SyscallError> {
