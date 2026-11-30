@@ -28,14 +28,6 @@ pub unsafe fn str_from_args(address: usize, len: usize) -> Result<String, Syscal
     Ok(String::from(byte_str))
 }
 
-pub fn exit(ktx: &mut KernelContext, code: isize) {
-    let frame = ktx.trap_frame();
-    // write first return to a0
-    // bytewise convert to usize, a0 is always the exit code
-    // and will be interpereted as isize in userspace
-    frame.a[0] = as_usize_bytes(code);
-}
-
 #[macro_export]
 macro_rules! write_return {
     ($ktx:expr, $($val:expr),+ $(,)?) => {

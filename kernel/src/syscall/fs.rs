@@ -21,7 +21,7 @@ use crate::{
         SyscallArgs,
         context::KernelContext,
         error::SyscallError,
-        op::{SysOp, copy_from_user, copy_to_user, exit, str_from_args},
+        op::{SysOp, copy_from_user, copy_to_user, str_from_args},
     },
     write_return,
 };

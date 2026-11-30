@@ -1,4 +1,8 @@
-use crate::{error::Errno, op::*};
+use crate::{
+    error::Errno,
+    op::*,
+    syscall::{DEVICE_CALL_ID, FS_CALL_ID, MEM_CALL_ID, PROCESS_CALL_ID, THREAD_CALL_ID},
+};
 
 /// top 8 bits for identifing the call type
 const SYSCALL_MASK: usize = 0xFF << (usize::BITS - 8);
@@ -31,11 +35,11 @@ pub enum Syscall {
 impl Syscall {
     pub fn from_call_fn(call_type: usize, fn_type: usize) -> Result<Self, Errno> {
         Ok(match call_type {
-            0 => Syscall::Device(DevOp::try_from(fn_type)?),
-            1 => Syscall::Memory(MemOp::try_from(fn_type)?),
-            2 => Syscall::FileSystem(FsOp::try_from(fn_type)?),
-            3 => Syscall::Thread(ThreadOp::try_from(fn_type)?),
-            4 => Syscall::Process(ProcessOp::try_from(fn_type)?),
+            DEVICE_CALL_ID => Syscall::Device(DevOp::try_from(fn_type)?),
+            MEM_CALL_ID => Syscall::Memory(MemOp::try_from(fn_type)?),
+            FS_CALL_ID => Syscall::FileSystem(FsOp::try_from(fn_type)?),
+            THREAD_CALL_ID => Syscall::Thread(ThreadOp::try_from(fn_type)?),
+            PROCESS_CALL_ID => Syscall::Process(ProcessOp::try_from(fn_type)?),
             5 => Syscall::Communication(ComOp::try_from(fn_type)?),
             _ => return Err(Errno::InvalidCall),
         })

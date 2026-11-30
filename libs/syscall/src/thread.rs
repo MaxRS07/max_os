@@ -1,7 +1,7 @@
 use abi::{
     alloc::boxed::Box,
     error::Errno,
-    syscall::{THREAD_CANCEL_OP, THREAD_EXIT_OP, THREAD_ID, THREAD_SPAWN_OP, THREAD_YIELD_OP},
+    syscall::{THREAD_CALL_ID, THREAD_CANCEL_OP, THREAD_EXIT_OP, THREAD_SPAWN_OP, THREAD_YIELD_OP},
 };
 
 use crate::syscall;
@@ -13,12 +13,12 @@ pub fn tspawn<E: FnOnce() + Send + 'static>(name: &str, f: E) -> Result<usize, E
     let arg = Box::into_raw(Box::new(f)) as usize;
     let entry = trampoline::<E> as usize;
 
-    unsafe { syscall!(THREAD_ID, THREAD_SPAWN_OP, name_ptr, name_len, entry) }
+    unsafe { syscall!(THREAD_CALL_ID, THREAD_SPAWN_OP, name_ptr, name_len, entry) }
 }
 /// Exits the calling thread with code: `code`
 pub fn texit(code: usize) -> ! {
     unsafe {
-        syscall!(THREAD_ID, THREAD_EXIT_OP, code);
+        syscall!(THREAD_CALL_ID, THREAD_EXIT_OP, code);
     }
     loop {}
 }
@@ -26,13 +26,13 @@ pub fn texit(code: usize) -> ! {
 /// cancels the thread with id: `thread_id` on the calling process. Use exit to cancel the calling thread.
 pub fn tcancel(thread_id: usize) -> Result<(), Errno> {
     unsafe {
-        syscall!(THREAD_ID, THREAD_CANCEL_OP, thread_id)?;
+        syscall!(THREAD_CALL_ID, THREAD_CANCEL_OP, thread_id)?;
     }
     Ok(())
 }
 /// forces the calling thread to yield
 pub fn tyield() -> ! {
-    unsafe { syscall!(THREAD_ID, THREAD_YIELD_OP) };
+    unsafe { syscall!(THREAD_CALL_ID, THREAD_YIELD_OP) };
     loop {}
 }
 

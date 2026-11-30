@@ -61,28 +61,29 @@ pub fn handle_ecall(frame: *mut usize) {
     // Adcance Supervisor Exception Program Counter (sepc) by 4 bytes, a full instruction.
     // otherwise sret will return to the ecall instruction and loop, pc is saved here on syscall
     let reg = unsafe { &mut *(frame as *mut TrapFrame) };
-    reg.s[11] += 4;
+    reg.sepc += 4;
 
     match Syscall::try_from(id) {
         Ok(op) => match op.call(ktx, args) {
-            Ok(_) => {}
-            Err(thin) => {}
+            Ok(_) => reg.set_status(0),
+            Err(e) => {
+                error!("{e}");
+                reg.set_status(e.errno() as isize);
+            }
         },
         Err(no) => {
             let code = no as isize;
             warn!("Call on {id} exited with code: {code}");
+            reg.set_status(no as isize);
         }
     }
 }
 /// Loads the syscall registers from frame and returns them
 pub fn load_args(id: &mut usize, ktx: &mut KernelContext) -> Result<SyscallArgs, SyscallError> {
     let frame = ktx.trap_frame();
-    let [a0, a1, a2, a3, a4, a5, _ /* a6 not used */, a7, ..] = frame.a[0..7] else {
-        return Err(SyscallError::InvalidArg(
-            "Failed to load syscall arguments".to_string(),
-        ));
-    };
-    *id = a7;
+    let syscall_id = frame.syscall_id();
+    let [a0, a1, a2, a3, a4, a5] = frame.args();
+    *id = syscall_id;
     // a6 unused to match riscv convention
     Ok((a0, a1, a2, a3, a4, a5))
 }

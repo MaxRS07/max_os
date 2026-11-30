@@ -16,7 +16,7 @@ pub const SEEK_OP: usize = 4;
 
 /* Thread */
 // Sycall ID
-pub const MEM_CALL_ID: usize = 0;
+pub const MEM_CALL_ID: usize = 1;
 // Operation Ids
 pub const MAP_OP: usize = 0;
 pub const UNMAP_OP: usize = 1;
@@ -25,7 +25,7 @@ pub const UNLOCK_OP: usize = 3;
 
 /* process */
 // Sycall ID
-pub const PROCESS_ID: usize = 4;
+pub const PROCESS_CALL_ID: usize = 4;
 // Operation IDs
 pub const PROCESS_CUR_OP: usize = 0;
 pub const PROCESS_SPAWN_OP: usize = 1;
@@ -35,7 +35,7 @@ pub const PROCESS_KILL_OP: usize = 4;
 
 /* Thread */
 // Sycall ID
-pub const THREAD_ID: usize = 0;
+pub const THREAD_CALL_ID: usize = 3;
 // Operation IDs
 pub const THREAD_SPAWN_OP: usize = 0;
 pub const THREAD_YIELD_OP: usize = 1;
