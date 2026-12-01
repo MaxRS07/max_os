@@ -1,12 +1,55 @@
-use alloc::vec::Vec;
+use alloc::{
+    collections::VecDeque,
+    vec::{self, Vec},
+};
 
-use crate::types::cell::Cell;
+use crate::types::{cell::Cell, cursor::Cursor};
 
 pub struct Grid {
     /// Width in cells
-    width: usize,
+    pub width: usize,
     /// Height in cells
-    height: usize,
+    pub height: usize,
     /// width * height cells
-    cells: Vec<Cell>,
+    cells: VecDeque<Cell>,
+}
+
+impl Grid {
+    pub fn new(width: usize, height: usize) -> Self {
+        Grid {
+            width,
+            height,
+            cells: VecDeque::with_capacity(width * height),
+        }
+    }
+    pub fn get_cell(&mut self, x: usize, y: usize) -> Option<&mut Cell> {
+        let index = self.coord_index(x, y)?;
+        self.cells.get_mut(index)
+    }
+    fn coord_index(&self, x: usize, y: usize) -> Option<usize> {
+        if x > self.width || y > self.height {
+            return None;
+        }
+        Some(y * self.width + x)
+    }
+    /// Shifts the console `n` lines up, removing overflow.
+    pub fn shift_drain(&mut self, n: usize) {
+        let len = self.cells.len();
+        if n == 0 || len == 0 {
+            return;
+        }
+
+        if n * self.width >= len {
+            for item in self.cells.iter_mut() {
+                *item = Cell::default();
+            }
+            return;
+        }
+
+        self.cells.rotate_right(n * self.width);
+        for item in self.cells.iter_mut().take(n * self.width) {
+            *item = Cell::default();
+        }
+    }
+    pub fn resize(width: usize, height: usize) {}
 }

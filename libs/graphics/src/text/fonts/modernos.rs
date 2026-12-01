@@ -1,7 +1,16 @@
 // Credits to https://github.com/susam/pcface
-pub type FontData = [[u8; 16]; 256];
 
-pub const PC_FACE_MODERNDOS_8X16_FONT_LIST: FontData = [
+use crate::text::bitmap_font::{BitmapFont, cp437_map};
+
+pub static PC_FACE_MODERNDOS: BitmapFont = BitmapFont {
+    width: 8,
+    height: 16,
+    glyphs: PC_FACE_MODERNDOS_8X16_FONT_LIST.as_flattened(),
+    asc: 0,
+    map: cp437_map,
+};
+
+pub static PC_FACE_MODERNDOS_8X16_FONT_LIST: [[u8; 16]; 256] = [
     [
         0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
         0x00,

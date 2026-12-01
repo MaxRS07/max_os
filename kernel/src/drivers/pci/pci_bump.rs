@@ -1,3 +1,4 @@
+use mem::align::aligned_up;
 use sdt::fdt::FDT;
 
 pub struct PciAllocator {
@@ -20,7 +21,7 @@ impl PciAllocator {
     pub fn alloc_non_pref(&mut self, size: usize) -> Option<usize> {
         // BARs must be aligned to their own size
         // e.g. a 4KB BAR must be at a 4KB-aligned address
-        let addr = align_up(self.non_pref_next, size);
+        let addr = aligned_up(self.non_pref_next, size);
         if addr + size > self.non_pref_end {
             return None; // out of space
         }
@@ -29,15 +30,11 @@ impl PciAllocator {
     }
 
     pub fn alloc_pref(&mut self, size: usize) -> Option<usize> {
-        let addr = align_up(self.pref_next, size);
+        let addr = aligned_up(self.pref_next, size);
         if addr + size > self.pref_end {
             return None;
         }
         self.pref_next = addr + size;
         Some(addr)
     }
-}
-
-fn align_up(addr: usize, align: usize) -> usize {
-    (addr + align - 1) & !(align - 1)
 }

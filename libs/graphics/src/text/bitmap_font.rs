@@ -1,9 +1,9 @@
-use crate::text::font::{Font, GlyphId};
+use crate::text::font::{Coverage, Font, GlyphId, RasterGlyph};
 
 /// Font struct for bitmap fonts
 pub struct BitmapFont {
-    width: u16,
-    height: u16,
+    pub width: u16,
+    pub height: u16,
     /// packed font bitmap data 1bpp
     pub glyphs: &'static [u8],
     pub asc: i16,
@@ -28,7 +28,13 @@ impl Font for BitmapFont {
         id: super::font::GlyphId,
         size: super::font::Px,
     ) -> super::font::GlyphData {
-        todo!()
+        super::font::GlyphData {
+            width: self.width,
+            height: self.height,
+            bear_x: 0,
+            bear_y: 0,
+            adv: self.width as i16,
+        }
     }
 
     fn rasterize<'a>(
@@ -37,6 +43,17 @@ impl Font for BitmapFont {
         size: super::font::Px,
         scratch: &'a mut [u8],
     ) -> Option<super::font::RasterGlyph<'a>> {
-        todo!()
+        let data = self.glyph_data(id, size);
+        let row = (self.width as usize + 7) / 8;
+        let glyph_size = row * self.height as usize;
+        let start = id.0 as usize * glyph_size;
+        let bits = self.glyphs.get(start..start + glyph_size)?;
+        let coverage = Coverage::Mono { bits, stride: row };
+        Some(RasterGlyph { data, coverage })
     }
+}
+
+pub fn cp437_map(c: char) -> Option<u32> {
+    let c = c as u32;
+    (c < 0x80).then_some(c)
 }

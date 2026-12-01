@@ -1,7 +1,3 @@
-// libs/graphics/src/text/font.rs
-
-use crate::text::font_data::{FontData, PC_FACE_MODERNDOS_8X16_FONT_LIST};
-
 pub const FONT_WIDTH: usize = 8;
 pub const FONT_HEIGHT: usize = 16;
 
@@ -28,13 +24,13 @@ pub struct GlyphData {
 pub enum Coverage<'a> {
     /// Raw bitmap, on/off 1 bit per pixel
     Mono { bits: &'a [u8], stride: usize },
-    /// Antialiased bitmap, 8 bits per pixel
+    /// Antialiased bitmap, 8 bits per pixel alpha 0-255
     Alpha { data: &'a [u8], stride: usize },
 }
 
 pub struct RasterGlyph<'a> {
     pub data: GlyphData,
-    pub coverage: Coverage,
+    pub coverage: Coverage<'a>,
 }
 pub trait Font {
     fn data(&self, size: Px) -> FontData;
