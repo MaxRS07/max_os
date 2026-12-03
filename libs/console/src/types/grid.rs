@@ -2,6 +2,7 @@ use alloc::{
     collections::VecDeque,
     vec::{self, Vec},
 };
+use collections::bitmap::Bitmap;
 
 use crate::types::{cell::Cell, cursor::Cursor};
 
@@ -12,6 +13,8 @@ pub struct Grid {
     pub height: usize,
     /// width * height cells
     cells: VecDeque<Cell>,
+    /// track which lines need to be rerendered
+    dirty: Bitmap<[u64; 6]>,
 }
 
 impl Grid {
@@ -20,11 +23,16 @@ impl Grid {
             width,
             height,
             cells: VecDeque::with_capacity(width * height),
+            dirty: Bitmap::new([0; 6], 384),
         }
     }
-    pub fn get_cell(&mut self, x: usize, y: usize) -> Option<&mut Cell> {
+    pub fn mut_cell(&mut self, x: usize, y: usize) -> Option<&mut Cell> {
         let index = self.coord_index(x, y)?;
         self.cells.get_mut(index)
+    }
+    pub fn cell(&self, x: usize, y: usize) -> Option<&Cell> {
+        let index = self.coord_index(x, y)?;
+        self.cells.get(index)
     }
     fn coord_index(&self, x: usize, y: usize) -> Option<usize> {
         if x > self.width || y > self.height {
@@ -50,6 +58,18 @@ impl Grid {
         for item in self.cells.iter_mut().take(n * self.width) {
             *item = Cell::default();
         }
+    }
+    pub fn is_dirty(&self, y: usize) -> bool {
+        self.dirty.is_used(y)
+    }
+    pub fn set_dirty(&mut self, y: usize) {
+        self.dirty.set_used(y);
+    }
+    pub fn clean(&mut self, y: usize) {
+        self.dirty.set_free(y);
+    }
+    pub fn clean_all(&mut self) {
+        self.dirty.clear();
     }
     pub fn resize(width: usize, height: usize) {}
 }

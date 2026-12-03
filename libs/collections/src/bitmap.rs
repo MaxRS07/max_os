@@ -44,6 +44,10 @@ where
         !self.is_used(bit)
     }
 
+    pub fn clear(&mut self) {
+        self.store.as_mut().fill(0);
+    }
+
     /* Bit Allocation */
 
     /// Finds the first free bit in the map. Retuns [`Some`] containing the position of the free bit or [`None`] if there are no free bits

@@ -47,8 +47,8 @@ impl Font for BitmapFont {
         let row = (self.width as usize + 7) / 8;
         let glyph_size = row * self.height as usize;
         let start = id.0 as usize * glyph_size;
-        let bits = self.glyphs.get(start..start + glyph_size)?;
-        let coverage = Coverage::Mono { bits, stride: row };
+        let bytes = self.glyphs.get(start..start + glyph_size)?;
+        let coverage = Coverage::Mono { bytes, stride: row };
         Some(RasterGlyph { data, coverage })
     }
 }

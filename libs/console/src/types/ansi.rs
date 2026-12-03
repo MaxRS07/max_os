@@ -1,21 +1,22 @@
-use graphics::drawing::bgr::Bgr;
+use graphics::drawing::bgra::Bgra;
 
-pub static BLACK: Bgr = Bgr::new(0, 0, 0);
-pub static RED: Bgr = Bgr::new(0, 0, 170);
-pub static GREEN: Bgr = Bgr::new(0, 170, 0);
-pub static YELLOW: Bgr = Bgr::new(0, 85, 170);
-pub static BLUE: Bgr = Bgr::new(170, 0, 0);
-pub static MAGENTA: Bgr = Bgr::new(170, 0, 170);
-pub static CYAN: Bgr = Bgr::new(170, 170, 0);
-pub static WHITE: Bgr = Bgr::new(170, 170, 170);
-pub static BRIGHT_BLACK: Bgr = Bgr::new(85, 85, 85);
-pub static BRIGHT_RED: Bgr = Bgr::new(85, 85, 255);
-pub static BRIGHT_GREEN: Bgr = Bgr::new(85, 255, 85);
-pub static BRIGHT_YELLOW: Bgr = Bgr::new(85, 255, 255);
-pub static BRIGHT_BLUE: Bgr = Bgr::new(255, 85, 85);
-pub static BRIGHT_MAGENTA: Bgr = Bgr::new(255, 85, 255);
-pub static BRIGHT_CYAN: Bgr = Bgr::new(255, 255, 85);
-pub static BRIGHT_WHITE: Bgr = Bgr::new(255, 255, 255);
+pub static BLACK: Bgra = Bgra::new(0, 0, 0, 0);
+pub static RED: Bgra = Bgra::new(0, 0, 170, 0);
+pub static GREEN: Bgra = Bgra::new(0, 170, 0, 0);
+pub static YELLOW: Bgra = Bgra::new(0, 85, 170, 0);
+pub static BLUE: Bgra = Bgra::new(170, 0, 0, 0);
+pub static MAGENTA: Bgra = Bgra::new(170, 0, 170, 0);
+pub static CYAN: Bgra = Bgra::new(170, 170, 0, 0);
+pub static WHITE: Bgra = Bgra::new(170, 170, 170, 0);
+pub static BRIGHT_BLACK: Bgra = Bgra::new(85, 85, 85, 0);
+pub static BRIGHT_RED: Bgra = Bgra::new(85, 85, 255, 0);
+pub static BRIGHT_GREEN: Bgra = Bgra::new(85, 255, 85, 0);
+pub static BRIGHT_YELLOW: Bgra = Bgra::new(85, 255, 255, 0);
+pub static BRIGHT_BLUE: Bgra = Bgra::new(255, 85, 85, 0);
+pub static BRIGHT_MAGENTA: Bgra = Bgra::new(255, 85, 255, 0);
+pub static BRIGHT_CYAN: Bgra = Bgra::new(255, 255, 85, 0);
+pub static BRIGHT_WHITE: Bgra = Bgra::new(255, 255, 255, 0);
+pub static TRANSPARENT: Bgra = Bgra::new(0, 0, 0, 0);
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Ansi16 {
@@ -36,10 +37,11 @@ pub enum Ansi16 {
     BrightMagenta,
     BrightCyan,
     BrightWhite,
+    Transparent,
 }
 
 impl Ansi16 {
-    pub fn bgr(&self) -> Bgr {
+    pub fn bgra(&self) -> Bgra {
         match self {
             Self::Black => BLACK,
             Self::Red => RED,
@@ -57,6 +59,7 @@ impl Ansi16 {
             Self::BrightMagenta => BRIGHT_MAGENTA,
             Self::BrightCyan => BRIGHT_CYAN,
             Self::BrightWhite => BRIGHT_WHITE,
+            Self::Transparent => TRANSPARENT,
         }
     }
 }

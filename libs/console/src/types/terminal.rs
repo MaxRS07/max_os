@@ -1,14 +1,13 @@
 use core::fmt::Write;
 
 use alloc::{string::String, vec::Vec};
+use collections::bitmap::Bitmap;
 
 use crate::types::{cell::Cell, cursor::Cursor, grid::Grid};
 
 pub struct Terminal {
     grid: Grid,
     cursor: Cursor,
-    /// track which cells need to be rerendered
-    dirty: Vec<(u32, u32)>,
 }
 
 impl Terminal {
@@ -16,12 +15,11 @@ impl Terminal {
         Terminal {
             grid: Grid::new(width, height),
             cursor: Cursor::default(),
-            dirty: Vec::new(),
         }
     }
     /// returns a mut ref to the cell at the cursor position
     pub fn mut_curr_cell(&mut self) -> &mut Cell {
-        self.grid.get_cell(self.cursor.x, self.cursor.y).unwrap()
+        self.grid.mut_cell(self.cursor.x, self.cursor.y).unwrap()
     }
     pub fn write_char(&mut self, c: char) {
         match c {
@@ -37,6 +35,7 @@ impl Terminal {
                 let cell = self.mut_curr_cell();
                 cell.char = c;
                 cell.style = style;
+                self.grid.set_dirty(self.cursor.y);
                 self.cursor.x += 1;
             }
         }

@@ -21,6 +21,7 @@ dependencies = [
 name = "console"
 version = "0.1.0"
 dependencies = [
+ "collections",
  "graphics",
 ]
 

@@ -4,6 +4,10 @@ pub const FONT_HEIGHT: usize = 16;
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct GlyphId(pub u32);
 
+impl GlyphId {
+    pub const SUB: Self = Self(0x1A);
+}
+
 #[derive(Copy, Clone, Debug)]
 pub struct Px(pub u16);
 
@@ -23,7 +27,7 @@ pub struct GlyphData {
 
 pub enum Coverage<'a> {
     /// Raw bitmap, on/off 1 bit per pixel
-    Mono { bits: &'a [u8], stride: usize },
+    Mono { bytes: &'a [u8], stride: usize },
     /// Antialiased bitmap, 8 bits per pixel alpha 0-255
     Alpha { data: &'a [u8], stride: usize },
 }

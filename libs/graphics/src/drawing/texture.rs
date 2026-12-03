@@ -25,7 +25,6 @@ impl Texture2D {
         self.wrap_u = wrap_u;
         self.wrap_v = wrap_v;
     }
-    pub fn destroy(&mut self) {}
 }
 enum WrapMode {
     Clamp,
