@@ -1,5 +1,6 @@
 use graphics::{
-    drawing::surface::Surface,
+    drawing::{bgra::Bgra, surface::Surface},
+    primitives::rect::Rect,
     text::{
         font::{Font, Px},
         renderer::FontRenderer,
@@ -46,7 +47,7 @@ impl ConsoleRenderer {
         // fill bg
         let bg_col = cell.bg.unwrap_or(self.palette.bg).bgra();
         self.surface
-            .fill_rect(cx, cy, CELL_WIDTH, CELL_HEIGHT, bg_col);
+            .fill_rect_raw(cx as isize, cy as isize, CELL_WIDTH, CELL_HEIGHT, bg_col);
         self.renderer.draw_char(
             &mut self.surface,
             cell.char,
@@ -56,7 +57,8 @@ impl ConsoleRenderer {
             Px(16),
         );
     }
-    pub fn draw_dirty(&mut self, grid: &mut Grid) -> Option<(usize, usize, usize, usize)> {
+    /// draws all dirty cells in the grid and marks them clean. Returns the Rect that bounds drawn cells.
+    pub fn draw_dirty(&mut self, grid: &mut Grid) -> Option<Rect> {
         let mut min_y = grid.height;
         let mut max_y = 0;
         let mut dirty = false;
@@ -79,7 +81,12 @@ impl ConsoleRenderer {
             grid.clean(row);
         }
         if dirty {
-            Some((0, min_y, grid.width, max_y.saturating_sub(min_y)))
+            Some(Rect::new(
+                0,
+                min_y as isize,
+                grid.width,
+                max_y.saturating_sub(min_y),
+            ))
         } else {
             None
         }
@@ -96,17 +103,21 @@ impl ConsoleRenderer {
     }
     pub fn draw_cursor(&mut self, cursor: &Cursor) {
         let color = self.palette.fg.bgra().with_alpha(128);
-        self.surface.fill_rect(
-            cursor.x,
-            cursor.y,
+        self.surface.fill_rect_raw(
+            cursor.x as isize,
+            cursor.y as isize,
             self.cell_width as usize,
             self.cell_height as usize,
             color,
         );
     }
-    pub fn present(&self, framebuffer: &mut [u8], rect: )
+    /// Copies the portion of the surface image overlapping `rect` to the `framebuffer`.
+    pub fn present(&self, framebuffer: &mut [Bgra], rect: Rect) {
+        let intersect = rect.inter
+    }
 
     pub fn resize(&mut self, cols: usize, rows: usize) {
-
+        /// old surface is dropped here
+        self.surface = Surface::new(cols * CELL_WIDTH, rows * CELL_HEIGHT, 0);
     }
 }

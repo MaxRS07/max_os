@@ -2,7 +2,10 @@ use core::cmp::min;
 
 use alloc::vec::Vec;
 
-use crate::drawing::{bgra::Bgra, format::ColorFormat};
+use crate::{
+    drawing::{bgra::Bgra, format::ColorFormat},
+    primitives::rect::Rect,
+};
 
 pub struct Surface {
     width: usize,
@@ -31,13 +34,21 @@ impl Surface {
             data,
         }
     }
-    pub fn fill_rect(&mut self, x: usize, y: usize, w: usize, h: usize, color: Bgra) {
-        for py in y..y + h {
-            let i: usize = self.get_pos(x, py);
-            let jmax = self.get_pos(self.width, py);
-            let j = min(jmax, x + w);
-            self.data[i..j].fill(color);
+    pub fn fill_rect_raw(&mut self, x: isize, y: isize, w: usize, h: usize, color: Bgra) {
+        let x1 = x.clamp(0, self.width as isize) as usize;
+        let y1 = y.clamp(0, self.height as isize) as usize;
+        let x2 = (x.saturating_add(w.min(isize::MAX as usize) as isize))
+            .clamp(0, self.width as isize) as usize;
+        let y2 = (y.saturating_add(h.min(isize::MAX as usize) as isize))
+            .clamp(0, self.height as isize) as usize;
+        for py in y1..y2 {
+            let start = self.get_pos(x1, py);
+            let end = self.get_pos(x2, py);
+            self.data[start..end].fill(color);
         }
+    }
+    pub fn fill_rect(&mut self, rect: Rect, color: Bgra) {
+        self.fill_rect_raw(rect.x, rect.y, rect.w, rect.h, color);
     }
     pub fn blit(&mut self, src: &Surface, dx: isize, dy: isize) {
         let sx = (-dx).max(0) as usize;
@@ -168,5 +179,8 @@ impl Surface {
             || d_y >= self.height
             || stride < row_bytes
             || length < height.saturating_mul(stride))
+    }
+    pub fn destroy(&mut self) {
+        drop(self.data);
     }
 }
