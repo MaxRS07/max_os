@@ -1,13 +1,13 @@
 // Credits to https://github.com/susam/pcface
 
-use crate::text::bitmap_font::{BitmapFont, cp437_map};
+use crate::text::bitmap_font::{BitmapFont, GlyphMap, cp437_map};
 
 pub static PC_FACE_MODERNDOS: BitmapFont = BitmapFont {
     width: 8,
     height: 16,
     glyphs: PC_FACE_MODERNDOS_8X16_FONT_LIST.as_flattened(),
     asc: 0,
-    map: cp437_map,
+    mapping: GlyphMap::CP437,
 };
 
 pub static PC_FACE_MODERNDOS_8X16_FONT_LIST: [[u8; 16]; 256] = [

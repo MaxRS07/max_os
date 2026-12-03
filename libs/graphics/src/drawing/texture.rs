@@ -26,11 +26,11 @@ impl Texture2D {
         self.wrap_v = wrap_v;
     }
 }
-enum WrapMode {
+pub enum WrapMode {
     Clamp,
     Repeat,
 }
-enum FilterMode {
+pub enum FilterMode {
     Linear,
     Clamp,
 }

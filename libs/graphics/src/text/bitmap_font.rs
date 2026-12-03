@@ -7,7 +7,7 @@ pub struct BitmapFont {
     /// packed font bitmap data 1bpp
     pub glyphs: &'static [u8],
     pub asc: i16,
-    pub map: fn(char) -> Option<u32>,
+    pub mapping: GlyphMap,
 }
 
 impl Font for BitmapFont {
@@ -20,7 +20,7 @@ impl Font for BitmapFont {
     }
 
     fn glyph_id(&self, ch: char) -> Option<super::font::GlyphId> {
-        Some(GlyphId((self.map)(ch)?))
+        Some(GlyphId(self.mapping.map(ch)?))
     }
 
     fn glyph_data(
@@ -53,6 +53,18 @@ impl Font for BitmapFont {
     }
 }
 
+pub enum GlyphMap {
+    CP437,
+    Custom(fn(char) -> Option<u32>),
+}
+impl GlyphMap {
+    pub fn map(&self, c: char) -> Option<u32> {
+        match self {
+            Self::CP437 => cp437_map(c),
+            Self::Custom(map) => map(c),
+        }
+    }
+}
 pub fn cp437_map(c: char) -> Option<u32> {
     let c = c as u32;
     (c < 0x80).then_some(c)
