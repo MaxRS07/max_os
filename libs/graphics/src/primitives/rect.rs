@@ -24,6 +24,9 @@ impl Rect {
     pub const fn new(x: isize, y: isize, w: usize, h: usize) -> Self {
         Self { x, y, w, h }
     }
+    pub fn intersects(&self, b: Self) -> bool {
+        self.intersection(b) == Self::ZERO
+    }
     pub fn intersection(&self, b: Self) -> Self {
         let Point { x: x2_a, y: y2_a } = self.bottom_right();
         let Point { x: x2_b, y: y2_b } = self.bottom_right();
@@ -40,6 +43,9 @@ impl Rect {
         } else {
             Rect::ZERO
         }
+    }
+    pub fn position(&self) -> Point {
+        Point::new(self.x, self.y)
     }
     pub fn bottom_right(&self) -> Point {
         Point::new(self.x + self.w as isize, self.y + self.h as isize)

@@ -114,7 +114,19 @@ impl ConsoleRenderer {
         );
     }
     /// Copies the portion of the surface image overlapping `rect` to the `framebuffer`.
-    pub fn present(&self, framebuffer: &mut [Bgra], rect: Rect) {}
+    pub fn present(&self, framebuffer: &mut [Bgra], rect: Rect) {
+        let size = self.surface.size();
+        let irec = rect.intersection(Rect::new(0, 0, size.x as usize, size.y as usize));
+        let slice = self.surface.slice(irec);
+        for row in 0..irec.h {
+            let srcs = row * irec.w;
+            let srce = (row + 1) * irec.w;
+            let dsts = irec.y * size.x + ;
+            let dste = 
+        }
+
+        let offset = rect.position();
+    }
 
     pub fn resize(&mut self, cols: usize, rows: usize) {
         // old surface is dropped here
