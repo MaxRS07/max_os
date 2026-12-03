@@ -4,7 +4,7 @@ use alloc::vec::Vec;
 
 use crate::{
     drawing::{bgra::Bgra, format::ColorFormat},
-    primitives::rect::Rect,
+    primitives::rect::{Point, Rect},
 };
 
 pub struct Surface {
@@ -15,6 +15,9 @@ pub struct Surface {
 }
 
 impl Surface {
+    pub fn size(&self) -> Point {
+        Point::new(self.width as isize, self.height as isize)
+    }
     pub fn new(width: usize, height: usize, stride: usize) -> Self {
         debug_assert!(stride > width, "Stride must be greater than width");
         let data = alloc::vec![Bgra::default(); width * height];
@@ -152,6 +155,30 @@ impl Surface {
             }
         }
     }
+    pub fn slice(&self, rect: Rect) -> Vec<Bgra> {
+        let Point { x, y } = self.size();
+        let xs = rect.x.clamp(0, x) as usize;
+        let ys = rect.y.clamp(0, y) as usize;
+        let xe = (rect.x + rect.w as isize).clamp(0, x) as usize;
+        let ye = (rect.y + rect.h as isize).clamp(0, y) as usize;
+
+        let cw = xe.saturating_sub(xs);
+        let ch = ye.saturating_sub(ys);
+
+        let size = cw * ch;
+
+        let mut buffer = alloc::vec![Bgra::default(); size];
+
+        for row in ys..ye {
+            let start = self.get_pos(xs, row);
+            let end = self.get_pos(xe, row);
+            let slice = &self.data[start..end];
+            let buf_start = (row - ys) * cw;
+            let buf_end = (row + 1 - ys) * cw;
+            buffer[buf_start..buf_end].copy_from_slice(slice);
+        }
+        buffer
+    }
     fn get_pos(&self, x: usize, y: usize) -> usize {
         y * self.stride + x
     }
@@ -179,8 +206,5 @@ impl Surface {
             || d_y >= self.height
             || stride < row_bytes
             || length < height.saturating_mul(stride))
-    }
-    pub fn destroy(&mut self) {
-        drop(self.data);
     }
 }

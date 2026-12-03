@@ -1,4 +1,4 @@
-use core::cmp::max;
+use core::cmp::{max, min};
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Point {
@@ -28,8 +28,8 @@ impl Rect {
         let Point { x: x2_a, y: y2_a } = self.bottom_right();
         let Point { x: x2_b, y: y2_b } = self.bottom_right();
 
-        let x1 = max(self.x, other.x);
-        let y1 = max(self.y, other.y);
+        let x1 = max(self.x, b.x);
+        let y1 = max(self.y, b.y);
         let x2 = min(x2_a, x2_b);
         let y2 = min(y2_a, y2_b);
 

@@ -1,6 +1,8 @@
+use core::cmp::{max, min};
+
 use graphics::{
     drawing::{bgra::Bgra, surface::Surface},
-    primitives::rect::Rect,
+    primitives::rect::{Point, Rect},
     text::{
         font::{Font, Px},
         renderer::FontRenderer,
@@ -112,12 +114,10 @@ impl ConsoleRenderer {
         );
     }
     /// Copies the portion of the surface image overlapping `rect` to the `framebuffer`.
-    pub fn present(&self, framebuffer: &mut [Bgra], rect: Rect) {
-        let intersect = rect.inter
-    }
+    pub fn present(&self, framebuffer: &mut [Bgra], rect: Rect) {}
 
     pub fn resize(&mut self, cols: usize, rows: usize) {
-        /// old surface is dropped here
+        // old surface is dropped here
         self.surface = Surface::new(cols * CELL_WIDTH, rows * CELL_HEIGHT, 0);
     }
 }
