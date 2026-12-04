@@ -11,20 +11,32 @@ pub mod mm;
 pub mod sched;
 pub mod syscall;
 
-use core::{arch::global_asm, panic, time::Duration};
+use core::{arch::global_asm, fmt::Write, panic, time::Duration};
 
+use ::console::types::{
+    console::Console,
+    renderer::{CELL_HEIGHT, CELL_WIDTH, ConsoleRenderer},
+    terminal::Terminal,
+};
+use graphics::{
+    device::GpuDevice,
+    text::fonts::{SystemFont::MODERNOS8X16, modernos::PC_FACE_MODERNDOS},
+};
 use log::{debug, error, info, warn};
 use sdt::fdt::GLOBAL_FDT;
+use sync::{mutex::Mutex, oncelock::OnceLock};
 use time::global_time::GlobalTimer;
 
 use crate::{
     arch::riscv::{self, interrupt::handler::schedule_interrupt_timer},
-    drivers::{block::BLOCK_DEVICE, time::GLOBAL_TIME},
+    drivers::{block::BLOCK_DEVICE, gpu::GPU_DEVICE, time::GLOBAL_TIME},
     mm::{_boot_stack_bottom, _boot_stack_top},
     sched::{SCHEDULER, ZOMBIE_PROCESSES, process::Process, spawn_thread, yield_thread},
 };
 
 global_asm!(include_str!("boot.s"));
+
+pub static CONSOLE: OnceLock<Mutex<Console>> = OnceLock::new();
 
 #[unsafe(no_mangle)]
 pub extern "C" fn kernel_main(hart_id: usize, fdt_ptr: *const u8) -> ! {
@@ -55,6 +67,19 @@ pub extern "C" fn kernel_main(hart_id: usize, fdt_ptr: *const u8) -> ! {
         }
     }
 
+    if let Some(gpu) = GPU_DEVICE.get() {
+        let mut g = gpu.lock();
+        let dims = g.dimensions();
+        let mut console = Console::new(dims.0 as usize / CELL_WIDTH, dims.1 as usize / CELL_HEIGHT);
+        let _ = console.terminal.write_str(&"Max".repeat(100));
+        console.draw(g.framebuffer());
+        let _ = g.flush();
+        debug!("Showing console");
+        CONSOLE.set(Mutex::new(console));
+    } else {
+        warn!("Failed to get gpu device")
+    }
+
     schedule_interrupt_timer(10_000_000);
 
     info!("Kernel initialized successfully, entering main loop");
@@ -71,26 +96,10 @@ pub extern "C" fn kernel_main(hart_id: usize, fdt_ptr: *const u8) -> ! {
         Ok(pid) => info!("Spawned user process with pid: {pid}"),
         Err(err) => error!("Failed to spawn user process: {err}"),
     }
-    let _ = spawn_thread(0, "thread_a", thread_a_entry as *const fn() as usize);
-    let _ = spawn_thread(0, "thread_b", thread_b_entry as *const fn() as usize);
     loop {
         unsafe {
             ZOMBIE_PROCESSES.lock().clear();
             core::arch::asm!("wfi", options(nomem, nostack, preserves_flags));
         }
     }
-}
-
-pub fn thread_a_entry() {
-    let start = GLOBAL_TIME.wait().now_ms();
-    info!("Thread A entered");
-    while !GLOBAL_TIME.wait().elapsed_ms(start, 500) {
-        let now = GLOBAL_TIME.wait().now_ms();
-        let time = now - start;
-        info!("yielding, {time} ms elapsed");
-        yield_thread();
-    }
-}
-pub fn thread_b_entry() {
-    info!("Thread B entered")
 }

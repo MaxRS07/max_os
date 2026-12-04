@@ -40,6 +40,12 @@ impl Terminal {
             }
         }
     }
+    pub fn grid_mut(&mut self) -> &mut Grid {
+        &mut self.grid
+    }
+    pub fn cursor(&self) -> &Cursor {
+        &self.cursor
+    }
     fn newline(&mut self) {
         self.cursor.x = 0;
         if self.cursor.y + 1 < self.grid.height {

@@ -19,7 +19,10 @@ impl Surface {
         Point::new(self.width as isize, self.height as isize)
     }
     pub fn new(width: usize, height: usize, stride: usize) -> Self {
-        debug_assert!(stride > width, "Stride must be greater than width");
+        debug_assert!(
+            stride >= width,
+            "Stride must be greater than or equal to width"
+        );
         let data = alloc::vec![Bgra::default(); width * height];
         Self {
             width,

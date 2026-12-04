@@ -108,7 +108,6 @@ impl Scheduler {
             };
             // check that the next thread exists, ref not needed
             let next = table.thread_mut(next_ready_id)?;
-            debug!("switching from thread {running_id:?} to {next}");
             Ok((new_satp, done))
         })();
 

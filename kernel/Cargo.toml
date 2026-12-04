@@ -19,6 +19,7 @@ block = { path = "../libs/block" }
 net = { path = "../libs/net" }
 time = { path = "../libs/time" }
 abi = { path = "../libs/abi" }
+console = { path = "../libs/console" }
 
 [[bin]]
 name = "maxos"

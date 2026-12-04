@@ -4,7 +4,7 @@ use alloc::{
     boxed::Box,
     vec::{self, Vec},
 };
-use graphics::{device::GpuDevice, types::Brga};
+use graphics::{device::GpuDevice, drawing::bgra::Bgra};
 use log::{debug, error, warn};
 use mem::error::MemoryError;
 use sdt::fdt::FDT;
@@ -42,7 +42,7 @@ const MAX_BUFFER_SIZE: usize = MAX_RESOLUTION.0 * MAX_RESOLUTION.1;
 #[derive(Default)]
 pub struct VirtioGpu {
     mmio_addr: usize,
-    framebuffer: Box<[graphics::types::Brga]>,
+    framebuffer: Box<[Bgra]>,
     width: u32,
     height: u32,
     resource_id: u32,
@@ -135,8 +135,8 @@ impl VirtioGpu {
             resource_id,
             nr_entries: 1,
         });
-        let fb_addr = &self.framebuffer[0] as *const Brga as u64;
-        let fb_size = self.framebuffer.len() * size_of::<Brga>();
+        let fb_addr = &self.framebuffer[0] as *const Bgra as u64;
+        let fb_size = self.framebuffer.len() * size_of::<Bgra>();
         let mut entry = Box::new(VirtioGpuMemEntry {
             addr: fb_addr,
             length: fb_size as u32,
@@ -238,13 +238,15 @@ impl VirtioGpu {
             let size = (width * height) as usize;
 
             // FIX: Allocates directly on the heap without cloning on the stack
-            let framebuffer: Box<[Brga]> = core::iter::repeat_with(Brga::default)
+            let framebuffer: Box<[Bgra]> = core::iter::repeat_with(Bgra::default)
                 .take(size)
-                .collect::<Box<[Brga]>>();
+                .collect::<Box<[Bgra]>>();
             self.framebuffer = framebuffer;
 
             let response = self.attach_backing(id);
             if response.is_ok_nodata() {
+                self.width = width;
+                self.height = height;
                 return Ok(());
             }
         }
@@ -259,7 +261,7 @@ impl GpuDevice for VirtioGpu {
         (self.width, self.height)
     }
 
-    fn framebuffer(&mut self) -> &mut [graphics::types::Brga] {
+    fn framebuffer(&mut self) -> &mut [Bgra] {
         self.framebuffer.as_mut()
     }
 

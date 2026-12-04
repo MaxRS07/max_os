@@ -53,6 +53,7 @@ dependencies = [
  "abi",
  "block",
  "collections",
+ "console",
  "fs",
  "graphics",
  "input",
