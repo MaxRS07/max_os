@@ -37,15 +37,16 @@ if (RUSTFLAGS="-A warnings" cargo build --release) then
     -machine virt \
     -bios none \
     -kernel os.bin \
+    -monitor none \
     -global virtio-mmio.force-legacy=false \
-    -device virtio-gpu-device,xres=640,yres=480 \
+    -device virtio-gpu-device,xres=1280,yres=960 \
     -device virtio-keyboard-device \
     -device virtio-tablet-device \
     -drive file=${IMG},format=raw,id=usb_backend,if=none \
     -device virtio-blk-device,drive=usb_backend \
     -device virtio-net-device,netdev=net0 \
     -netdev user,id=net0,hostfwd=tcp::10022-:22 \
-    -display cocoa \
+    -display cocoa,zoom-to-fit=on \
     -serial stdio \
     -append "${JOIN_ARGS}"
 else

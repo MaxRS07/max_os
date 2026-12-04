@@ -13,7 +13,7 @@ pub struct Terminal {
 impl Terminal {
     pub fn new(width: usize, height: usize) -> Self {
         Terminal {
-            grid: Grid::new(width, height),
+            grid: Grid::new(width, height, 1),
             cursor: Cursor::default(),
         }
     }
