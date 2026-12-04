@@ -22,7 +22,7 @@ impl Grid {
         Grid {
             width,
             height,
-            cells: VecDeque::with_capacity(width * height),
+            cells: alloc::vec![Cell::default(); width * height].into(),
             dirty: Bitmap::new([0; 6], 384),
         }
     }
@@ -35,7 +35,7 @@ impl Grid {
         self.cells.get(index)
     }
     fn coord_index(&self, x: usize, y: usize) -> Option<usize> {
-        if x > self.width || y > self.height {
+        if x >= self.width || y >= self.height {
             return None;
         }
         Some(y * self.width + x)

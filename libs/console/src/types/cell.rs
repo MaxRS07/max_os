@@ -20,7 +20,7 @@ impl Default for Cell {
 
 #[derive(Clone, Copy, Debug, Default)]
 pub struct TextStyle {
-    pub color: Ansi16,
+    pub color: Option<Ansi16>,
     pub attrs: Attributes,
 }
 

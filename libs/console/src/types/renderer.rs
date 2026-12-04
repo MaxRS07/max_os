@@ -35,7 +35,7 @@ pub const CELL_WIDTH: usize = 8;
 
 impl ConsoleRenderer {
     pub fn new(font: &'static dyn Font, cols: usize, rows: usize) -> Self {
-        let surface = Surface::new(cols * CELL_WIDTH, rows * CELL_HEIGHT, 0);
+        let surface = Surface::new(cols * CELL_WIDTH, rows * CELL_HEIGHT, cols * CELL_WIDTH);
         let renderer = FontRenderer::new(font);
         Self {
             cell_height: 16,
@@ -48,16 +48,15 @@ impl ConsoleRenderer {
     pub fn draw_cell(&mut self, cy: usize, cx: usize, cell: &Cell) {
         // fill bg
         let bg_col = cell.bg.unwrap_or(self.palette.bg).bgra();
+        let text_col = cell.style.color.unwrap_or(self.palette.fg).bgra();
+
+        let x = (cx * CELL_WIDTH) as isize;
+        let y = (cy * CELL_HEIGHT) as isize;
+
         self.surface
-            .fill_rect_raw(cx as isize, cy as isize, CELL_WIDTH, CELL_HEIGHT, bg_col);
-        self.renderer.draw_char(
-            &mut self.surface,
-            cell.char,
-            cx as isize,
-            cy as isize,
-            cell.style.color.bgra(),
-            Px(16),
-        );
+            .fill_rect_raw(x, y, CELL_WIDTH, CELL_HEIGHT, bg_col);
+        self.renderer
+            .draw_char(&mut self.surface, cell.char, x, y, text_col, Px(16));
     }
     /// draws all dirty cells in the grid and marks them clean. Returns the Rect that bounds drawn cells.
     pub fn draw_dirty(&mut self, grid: &mut Grid) -> Option<Rect> {
@@ -85,9 +84,9 @@ impl ConsoleRenderer {
         if dirty {
             Some(Rect::new(
                 0,
-                min_y as isize,
-                grid.width,
-                max_y.saturating_sub(min_y),
+                (min_y * CELL_HEIGHT) as isize,
+                grid.width * CELL_WIDTH,
+                (max_y - min_y + 1) * CELL_HEIGHT,
             ))
         } else {
             None
@@ -106,8 +105,8 @@ impl ConsoleRenderer {
     pub fn draw_cursor(&mut self, cursor: &Cursor) {
         let color = self.palette.fg.bgra().with_alpha(128);
         self.surface.fill_rect_raw(
-            cursor.x as isize,
-            cursor.y as isize,
+            (cursor.x * CELL_WIDTH) as isize,
+            (cursor.y * CELL_WIDTH) as isize,
             self.cell_width as usize,
             self.cell_height as usize,
             color,
@@ -118,18 +117,14 @@ impl ConsoleRenderer {
         let size = self.surface.size();
         let irec = rect.intersection(Rect::new(0, 0, size.x as usize, size.y as usize));
         let slice = self.surface.slice(irec);
+
         for row in 0..irec.h {
             let srcs = row * irec.w;
-            let srce = (row + 1) * irec.w;
-            let dsts = irec.y * size.x + ;
-            let dste = 
+            let srce = srcs + irec.w;
+            let dsts = (irec.y as usize + row) * size.x as usize + irec.x as usize;
+            let dste = dsts + irec.w;
+
+            framebuffer[dsts..dste].copy_from_slice(&slice[srcs..srce]);
         }
-
-        let offset = rect.position();
-    }
-
-    pub fn resize(&mut self, cols: usize, rows: usize) {
-        // old surface is dropped here
-        self.surface = Surface::new(cols * CELL_WIDTH, rows * CELL_HEIGHT, 0);
     }
 }

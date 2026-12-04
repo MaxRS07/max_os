@@ -31,7 +31,7 @@ done
 JOIN_ARGS=$(IFS=,; echo "${ARGS[*]}")
 
 if (RUSTFLAGS="-A warnings" cargo build --release) then
-  cargo objcopy --release -- -O binary os.bin
+  cargo objcopy --release -p max_os --bin maxos -- -O binary os.bin || { echo "objcopy failed"; exit 1; }
   qemu-system-riscv64 \
     -m 1G \
     -machine virt \
