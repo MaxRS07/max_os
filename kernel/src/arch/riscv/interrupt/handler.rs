@@ -4,7 +4,7 @@ use core::{
     sync::atomic::Ordering,
 };
 
-use ::time::global_time::Clock;
+use ::time::clock::Clock;
 use log::{debug, error, info, warn};
 use mem::page_table::address_space::Addresser;
 use sdt::fdt::{self, FDT, GLOBAL_FDT};

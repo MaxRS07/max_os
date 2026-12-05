@@ -25,7 +25,7 @@ use graphics::{
 use log::{debug, error, info, warn};
 use sdt::fdt::GLOBAL_FDT;
 use sync::{mutex::Mutex, oncelock::OnceLock};
-use time::global_time::Clock;
+use time::clock::Clock;
 
 use crate::{
     arch::riscv::{self, interrupt::handler::schedule_interrupt_timer},

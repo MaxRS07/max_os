@@ -1,7 +1,7 @@
 use input::device::KeyboardDevice;
 use log::info;
 use sdt::fdt::FDT;
-use sync::shared_cell::SharedCell;
+use sync::{mutex::Mutex, oncelock::OnceLock, shared_cell::SharedCell};
 
 use crate::drivers::input::keyboard::GlobalKeyboard;
 
@@ -10,7 +10,7 @@ mod mouse;
 mod virtio;
 
 /// global keyboard
-pub static KEYBOARD: SharedCell<GlobalKeyboard> = SharedCell::new(GlobalKeyboard::new());
+pub static KEYBOARD: Mutex<GlobalKeyboard> = Mutex::new(GlobalKeyboard::new());
 
 /// global mouse
 // pub static MOUSE: SharedCell<dyn KeyboardDevice>;

@@ -4,7 +4,7 @@ use core::{
     sync::atomic::{AtomicBool, Ordering},
 };
 
-use time::global_time::Clock;
+use time::clock::Clock;
 
 use crate::mutex_guard::MutexGuard;
 

@@ -128,10 +128,11 @@ impl VirtioInput {
         }
 
         if (status & 0x1) != 0 {
-            let events = self.poll_events();
-            if self.device_type == DeviceType::KEYBOARD {
-                unsafe { KEYBOARD.get_mut().update_keys(events) }
-            }
+            self.poll_events(|ev| {
+                if self.device_type == DeviceType::KEYBOARD {
+                    KEYBOARD.lock().buffer_event(events)
+                }
+            });
         }
 
         if (status & 0x2) != 0 {
@@ -204,7 +205,7 @@ impl VirtioInput {
         }
     }
     /// returns a Vec of all input events and resets the buffer
-    pub fn poll_events(&mut self, mut f: impl FnMut(VirtioInputEvent)) -> Vec<VirtioInputEvent> {
+    pub fn poll_events(&mut self, mut f: impl FnMut(VirtioInputEvent)) {
         let mut read_event = false;
         while let Some((desc_idx, _len)) = self.event_queue.pop_used() {
             let event = self.event_buffer[desc_idx as usize];
@@ -217,7 +218,6 @@ impl VirtioInput {
         if read_event {
             self.event_queue.notify(self.mmio_addr);
         }
-        events
     }
     fn check_bitmap(bitmap: &[u8; 128], code: u16) -> bool {
         let byte = code / 8;

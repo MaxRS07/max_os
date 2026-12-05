@@ -2,7 +2,6 @@ use graphics::{
     drawing::{bgra::Bgra, surface::Surface},
     text::{fonts::modernos::PC_FACE_MODERNDOS, renderer::FontRenderer},
 };
-use time::global_time::Clock;
 
 use crate::types::{renderer::ConsoleRenderer, terminal::Terminal};
 

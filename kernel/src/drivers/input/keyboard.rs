@@ -1,25 +1,27 @@
 use core::default;
 
-use alloc::vec::Vec;
+use alloc::{collections::VecDeque, vec::Vec};
 use input::{config::VirtioInputEvent, device::KeyboardDevice, state::KeyState};
 
 #[derive(Clone, Debug, Default)]
 pub struct GlobalKeyboard {
     state: KeyState,
-    event_buffer: Vec<VirtioInputEvent>,
+    event_buffer: VecDeque<VirtioInputEvent>,
 }
 
 impl GlobalKeyboard {
     pub const fn new() -> Self {
         GlobalKeyboard {
             state: KeyState::new(),
-            event_buffer: Vec::new(),
+            event_buffer: VecDeque::with_capacity(64),
         }
     }
-    /// updates internal state with keyboard inputs
-    pub fn update_keys(&mut self, events: Vec<VirtioInputEvent>) {
-        self.event_buffer.extend(events);
-        for event in &self.event_buffer {
+    pub fn buffer_event(&mut self, event: VirtioInputEvent) {
+        self.event_buffer.push(event);
+    }
+    /// Reads the buffer and consumes the last event, updating the keystate.
+    pub fn consume_buffer(&mut self) {
+        while let Some(ev) = self.event_buffer.pop() {
             self.state.record_key(*event);
         }
     }

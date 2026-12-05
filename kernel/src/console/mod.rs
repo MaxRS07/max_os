@@ -2,7 +2,7 @@ use core::fmt::Write;
 use core::sync::atomic::{AtomicBool, Ordering};
 use core::write;
 
-use ::time::global_time::Clock;
+use ::time::clock::Clock;
 use alloc::{fmt, format};
 use log::Level;
 

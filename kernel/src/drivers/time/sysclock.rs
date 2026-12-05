@@ -1,4 +1,4 @@
-use time::global_time::Clock;
+use time::clock::Clock;
 
 use crate::drivers::time::timer;
 
