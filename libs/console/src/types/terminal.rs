@@ -2,8 +2,14 @@ use core::fmt::Write;
 
 use alloc::{string::String, vec::Vec};
 use collections::bitmap::Bitmap;
+use graphics::primitives::rect::Rect;
 
-use crate::types::{cell::Cell, cursor::Cursor, grid::Grid};
+use crate::types::{
+    cell::Cell,
+    cursor::Cursor,
+    grid::Grid,
+    renderer::{CELL_HEIGHT, CELL_WIDTH},
+};
 
 pub struct Terminal {
     grid: Grid,
@@ -53,6 +59,14 @@ impl Terminal {
         } else {
             self.grid.shift_drain(1);
         }
+    }
+    pub fn cursor_rect(&self) -> Rect {
+        let scale = self.grid.scale();
+        let w = CELL_WIDTH * scale;
+        let h = CELL_HEIGHT * scale;
+        let x = self.cursor.x * w;
+        let y = self.cursor.y * h;
+        Rect::new(x as isize, y as isize, w, h)
     }
 }
 

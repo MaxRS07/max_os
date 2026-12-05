@@ -35,15 +35,13 @@ pub const CELL_WIDTH: usize = 8;
 
 impl ConsoleRenderer {
     pub fn new(font: &'static dyn Font, cols: usize, rows: usize, scale: usize) -> Self {
-        let surface = Surface::new(
-            cols * CELL_WIDTH * scale,
-            rows * CELL_HEIGHT * scale,
-            cols * CELL_WIDTH,
-        );
+        let cell_height = CELL_HEIGHT * scale;
+        let cell_width = CELL_WIDTH * scale;
+        let surface = Surface::new(cols * cell_width, rows * cell_height, cols * CELL_WIDTH);
         let renderer = FontRenderer::new(font);
         Self {
-            cell_height: 16,
-            cell_width: 8,
+            cell_height: cell_height as u16,
+            cell_width: cell_width as u16,
             palette: Palette::default(),
             surface,
             renderer,
@@ -54,11 +52,16 @@ impl ConsoleRenderer {
         let bg_col = cell.bg.unwrap_or(self.palette.bg).bgra();
         let text_col = cell.style.color.unwrap_or(self.palette.fg).bgra();
 
-        let x = (cx * CELL_WIDTH * scale) as isize;
-        let y = (cy * CELL_HEIGHT * scale) as isize;
+        let x = (cx * self.cell_width as usize * scale) as isize;
+        let y = (cy * self.cell_height as usize * scale) as isize;
 
-        self.surface
-            .fill_rect_raw(x, y, CELL_WIDTH, CELL_HEIGHT, bg_col);
+        self.surface.fill_rect_raw(
+            x,
+            y,
+            self.cell_width as usize * scale,
+            self.cell_height as usize * scale,
+            bg_col,
+        );
         self.renderer
             .draw_char(&mut self.surface, cell.char, x, y, text_col, Px(16));
     }
@@ -89,9 +92,9 @@ impl ConsoleRenderer {
         if dirty {
             Some(Rect::new(
                 0,
-                (min_y * CELL_HEIGHT) as isize,
-                grid.width * CELL_WIDTH,
-                (max_y - min_y + 1) * CELL_HEIGHT,
+                (min_y * self.cell_height as usize * scale) as isize,
+                grid.width * self.cell_width as usize * scale,
+                (max_y - min_y + 1) * self.cell_height as usize * scale,
             ))
         } else {
             None
@@ -107,13 +110,13 @@ impl ConsoleRenderer {
             }
         }
     }
-    pub fn draw_cursor(&mut self, cursor: &Cursor) {
+    pub fn draw_cursor(&mut self, cursor: &Cursor, scale: usize) {
         let color = self.palette.fg.bgra().with_alpha(128);
         self.surface.fill_rect_raw(
-            (cursor.x * CELL_WIDTH) as isize,
-            (cursor.y * CELL_WIDTH) as isize,
-            self.cell_width as usize,
-            self.cell_height as usize,
+            (cursor.x * self.cell_width as usize * scale) as isize,
+            (cursor.y * self.cell_height as usize * scale) as isize,
+            self.cell_width as usize * scale,
+            self.cell_height as usize * scale,
             color,
         );
     }

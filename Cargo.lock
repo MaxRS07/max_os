@@ -41,6 +41,9 @@ version = "0.1.0"
 [[package]]
 name = "input"
 version = "0.1.0"
+dependencies = [
+ "collections",
+]
 
 [[package]]
 name = "log"

@@ -1,10 +1,10 @@
-use time::global_time::GlobalTimer;
+use time::global_time::Clock;
 
 use crate::drivers::time::timer;
 
 pub struct SystemClock;
 
-impl GlobalTimer for SystemClock {
+impl Clock for SystemClock {
     fn ticks(&self) -> u64 {
         timer::get_upticks()
     }

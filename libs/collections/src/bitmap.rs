@@ -8,7 +8,7 @@ impl<T> Bitmap<T>
 where
     T: AsRef<[u64]> + AsMut<[u64]>,
 {
-    pub fn new(store: T, capacity: usize) -> Self {
+    pub const fn new(store: T, capacity: usize) -> Self {
         Self { store, capacity }
     }
     /* Bit Setters */

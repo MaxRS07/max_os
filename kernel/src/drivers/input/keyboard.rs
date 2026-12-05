@@ -18,7 +18,7 @@ impl GlobalKeyboard {
     }
     /// updates internal state with keyboard inputs
     pub fn update_keys(&mut self, events: Vec<VirtioInputEvent>) {
-        self.event_buffer = events;
+        self.event_buffer.extend(events);
         for event in &self.event_buffer {
             self.state.record_key(*event);
         }
@@ -33,12 +33,12 @@ impl KeyboardDevice for GlobalKeyboard {
     fn keycode_pressed(&self, keycode: u16) -> bool {
         self.event_buffer
             .iter()
-            .any(|evt| evt.code == keycode && evt.type_ == 1) // 1: pressed code
+            .any(|evt| evt.code == keycode && evt.value == 1) // 1: pressed code
     }
 
     fn keycode_released(&self, keycode: u16) -> bool {
         self.event_buffer
             .iter()
-            .any(|evt| evt.code == keycode && evt.type_ == 0) // 0: release code
+            .any(|evt| evt.code == keycode && evt.value == 0) // 0: release code
     }
 }

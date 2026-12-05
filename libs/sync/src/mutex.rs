@@ -4,7 +4,7 @@ use core::{
     sync::atomic::{AtomicBool, Ordering},
 };
 
-use time::global_time::GlobalTimer;
+use time::global_time::Clock;
 
 use crate::mutex_guard::MutexGuard;
 
@@ -44,7 +44,7 @@ impl<T> Mutex<T> {
     /// attempts to lock for
     pub fn lock_timeout(
         &self,
-        timer: &dyn GlobalTimer,
+        timer: &dyn Clock,
         max_time: u64,
     ) -> Result<MutexGuard<'_, T>, &'static str> {
         let start = timer.now_ms();

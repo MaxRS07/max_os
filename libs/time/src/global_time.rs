@@ -1,5 +1,5 @@
 /// A rd-time backed global system time accessor
-pub trait GlobalTimer {
+pub trait Clock {
     /// Returns the current number of ticks since boot
     fn ticks(&self) -> u64;
     /// The frequency of the timer in ticks/s

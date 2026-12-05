@@ -1,5 +1,5 @@
 ARGS=()
-IMG="/Users/max/Desktop/maxos.img"
+IMG="/Volumes/MAX_OS/max_os.img"
 # Loop through all arguments
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -39,7 +39,7 @@ if (RUSTFLAGS="-A warnings" cargo build --release) then
     -kernel os.bin \
     -monitor none \
     -global virtio-mmio.force-legacy=false \
-    -device virtio-gpu-device,xres=1280,yres=960 \
+    -device virtio-gpu-device,xres=640,yres=480 \
     -device virtio-keyboard-device \
     -device virtio-tablet-device \
     -drive file=${IMG},format=raw,id=usb_backend,if=none \

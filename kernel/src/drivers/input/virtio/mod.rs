@@ -204,17 +204,17 @@ impl VirtioInput {
         }
     }
     /// returns a Vec of all input events and resets the buffer
-    pub fn poll_events(&mut self) -> Vec<VirtioInputEvent> {
-        let mut events = Vec::new();
-
+    pub fn poll_events(&mut self, mut f: impl FnMut(VirtioInputEvent)) -> Vec<VirtioInputEvent> {
+        let mut read_event = false;
         while let Some((desc_idx, _len)) = self.event_queue.pop_used() {
             let event = self.event_buffer[desc_idx as usize];
-            events.push(event);
+            f(event);
+            read_event = true;
 
             self.event_buffer[desc_idx as usize] = VirtioInputEvent::default();
             self.event_queue.avail_push(desc_idx);
         }
-        if !events.is_empty() {
+        if read_event {
             self.event_queue.notify(self.mmio_addr);
         }
         events

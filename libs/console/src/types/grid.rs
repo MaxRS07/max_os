@@ -86,9 +86,9 @@ impl Grid {
     }
 
     pub fn rescale(&mut self, scale: usize) {
-        self.scale = scale;
         let width = (self.width * self.scale) / scale;
-        let height = (self.height * self) / scale;
+        let height = (self.height * self.scale) / scale;
+        self.scale = scale;
         self.resize(width, height);
     }
     pub fn scale(&self) -> usize {

@@ -1,5 +1,5 @@
 use sync::oncelock::OnceLock;
-use time::global_time::GlobalTimer;
+use time::global_time::Clock;
 
 use crate::drivers::time::sysclock::SystemClock;
 

@@ -1,21 +1,29 @@
+use collections::bitmap::Bitmap;
+
 use crate::config::VirtioInputEvent;
 
 /// Holds a keyboard input state
-#[derive(Clone, Copy, Debug)]
 pub struct KeyState {
-    key_down: [bool; 256],
+    key_down: Bitmap<[u64; 4]>,
 }
 
 impl KeyState {
     /// Blank state (all keys are up)
     pub const fn new() -> Self {
         KeyState {
-            key_down: [false; 256],
+            key_down: Bitmap::new([0; 4], 255),
         }
     }
-    pub fn record_key(&mut self, event: VirtioInputEvent) {}
+    pub fn record_key(&mut self, event: VirtioInputEvent) {
+        let code = event.code as usize;
+        if event.value == 1 {
+            self.key_down.set_used(code);
+        } else {
+            self.key_down.set_free(code);
+        }
+    }
     pub fn get_key_down(&self, key: u16) -> bool {
-        self.key_down[key as usize]
+        self.key_down.is_used(key as usize)
     }
 }
 
